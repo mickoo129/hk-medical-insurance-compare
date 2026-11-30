@@ -92,6 +92,8 @@ select,input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--lin
 .cmp tr.score .stars{color:#C58A00;letter-spacing:1px}
 .cmpnote{font-size:.82rem;color:var(--mute);padding:10px 20px 0}
 .cmpwarn{color:#9A5B00}
+.cmphint{margin:8px 0 0;font-size:.85rem;font-weight:700;color:var(--mk-brand-ink)}
+@media print{.cmphint{display:none}}
 .why summary{display:none}
 .cmp thead th{border-top:5px solid var(--bc,transparent)}
 .pname .tier{font-weight:500}
@@ -158,6 +160,12 @@ table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;min-width:640px}
 .notes p,.notes li{color:#3C4A49}
 .notes ul{padding-left:1.2em;margin:6px 0}
 
+@media (min-width:901px) and (max-width:1100px){
+  .main{grid-template-columns:1fr}
+  .filters{position:static;max-height:none;display:none}
+  .filters.show{display:block}
+  .filt-toggle{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 14px}
+}
 @media (max-width:900px){
   .top .brand{flex:1;min-width:0}
   .main{grid-template-columns:1fr}
@@ -266,6 +274,12 @@ body{background:var(--mc-soft);transition:background-color .2s}
 .needs button{background:#fff;color:var(--ink);border-color:color-mix(in srgb,var(--mc) 40%,#fff)}
 .needs button:hover{background:#fff;border-color:var(--mc)}
 .needs button[aria-pressed="true"]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.needinfo{margin:10px 0 0;font-size:.88rem;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.kinds{margin-top:12px;font-size:.9rem}
+.kinds summary{cursor:pointer;color:var(--mk-brand-ink);font-weight:700}
+.kinds ul{margin:8px 0 4px;padding-left:1.2em}
+.kinds li{margin:4px 0;line-height:1.65}
+.kinds p{margin:4px 0 0;color:var(--mute)}
 dialog{border-top:5px solid var(--mc)}
 .dh h2{color:var(--mc-ink)}
 @media print{body{background:#fff!important}}
@@ -400,6 +414,15 @@ dialog{border-top:5px solid var(--mc)}
     <h1 id="h1"></h1>
     <p id="lede"></p>
     <div class="needs" id="needs"></div>
+    <p class="needinfo" id="needinfo" hidden></p>
+    <details class="kinds" id="kinds"><summary>自願醫保、危疾保險及癌症保障有甚麼分別？</summary>
+      <ul>
+        <li><b>自願醫保</b>：住院、手術等醫療費用實報實銷（按單據賠償）。公司醫保通常在離職後終止，保障額亦未必足夠應付大額開支；自願醫保由自己持有，可補足大額開支，保費可申請扣稅。</li>
+        <li><b>危疾保險</b>：確診指定危疾（例如癌症、心臟病、中風）即賠一筆現金，不論醫療費用多少，可用作治療、日常開支或停工期間的收入補充。「終身儲蓄型」保障終身並累積現金價值；「定期」只保障指定年期，保費較低，沒有儲蓄成分。</li>
+        <li><b>癌症保障</b>：只保障癌症，分為確診時一筆過現金賠償，或按實際癌症治療費用賠償兩類，保費一般較全面的危疾保險低。</li>
+      </ul>
+      <p>三者保障的方向不同，一般會按預算互相配合，而不是只選其中一種。</p>
+    </details>
   </div>
 </section>
 
@@ -911,18 +934,19 @@ const blank = JSON.parse(JSON.stringify(state.f));
 
 const COPY = {
   v:{h:"比較十間保險公司的自願醫保計劃", p:"按病房級別、保障地域、每年保障限額及自付費篩選，再勾選多個計劃並排比較，或一次過比較同一間公司的所有計劃。先選一個最接近你情況的需要，或直接用篩選條件。",
-     needs:[["有公司醫保，想補足大額開支",{full:"y",ded:"y"}],["想入住私家房",{ward:"私家房",full:"y"}],["只需基本保障及扣稅",{type:"標準"}],["經常往返內地或亞洲",{reg:2,full:"y"}],["會在海外生活或升學",{reg:3}],["想要高保障限額（每年 2,500萬或以上）",{annual:25000000,full:"y"}]]},
+     needs:[["有公司醫保，想補足大額開支",{full:"y",ded:"y"},"全數賠償（不設分項限額）而且設有自付費選項的計劃。選較高自付費可降低保費，自付費部分可先用公司醫保支付。"],["想入住私家房",{ward:"私家房",full:"y"},"可入住標準私家房、全數賠償（不設分項限額）的計劃。"],["只需基本保障及扣稅",{type:"標準"},"各公司的標準計劃：保障範圍由政府統一訂明，保費一般較低，同樣可申請扣稅。"],["經常往返內地或亞洲",{reg:2,full:"y"},"保障地域包括亞洲（或更闊）、全數賠償的計劃。"],["會在海外生活或升學",{reg:3},"保障地域為全球（美國除外）或全球的計劃。"],["想要高保障限額（每年 2,500萬或以上）",{annual:25000000,full:"y"},"每年保障限額 2,500萬或以上、全數賠償的計劃。"]]},
   c:{h:"比較十間保險公司的危疾保險計劃", p:"按多重賠償、早期危疾、兒童及孕期保障等特點篩選，再勾選多個計劃並排比較，或一次過比較同一間公司的所有計劃。先選一個最接近你情況的需要，或直接用篩選條件。",
-     needs:[["擔心危疾復發，想要多重賠償",{multi:true}],["為初生或未出生的孩子投保",{prenatal:true}],["擔心癌症長期治療的開支",{cash:true}],["關注認知障礙及柏金遜",{dem:true}],["想保障未列明的疾病",{icu:true}],["預算有限或只需指定年期",{kind:"定期"}]]},
+     needs:[["擔心危疾復發，想要多重賠償",{multi:true},"首次賠償後，再患癌症、心臟病或中風等仍可再獲賠償的計劃。"],["為初生或未出生的孩子投保",{prenatal:true},"設有孕期版本、可於嬰兒出生前投保的計劃。"],["擔心癌症長期治療的開支",{cash:true},"癌症持續治療期間，可按月或分期再獲賠償的計劃。"],["關注認知障礙及柏金遜",{dem:true},"認知障礙或柏金遜病另設額外賠償的計劃。"],["想入住深切治療部都有賠償（不限病因）",{icu:true},"入住深切治療部達指定日數可獲賠償的計劃；部分計劃不論病因都賠，詳情見各計劃。"],["預算有限或只需指定年期",{kind:"定期"},"定期計劃：保障指定年期，保費一般較終身計劃低，但沒有儲蓄成分。"]]},
   r:{h:"比較危疾附加保障", p:"附加保障須附加於基本計劃之上，不可獨立投保，保障範圍及年期一般較基本危疾計劃簡單，所以另外分類比較。暫時只收錄已取得保險公司官方資料的附加保障。",
-     needs:[["想為孩子加一份保障",{child:true}],["想保障早期危疾",{early:true}]]},
+     needs:[["想為孩子加一份保障",{child:true},"包括兒童疾病保障的附加保障。"],["想保障早期危疾",{early:true},"包括早期危疾保障的附加保障。"]]},
   k:{h:"比較癌症保障計劃", p:"癌症保障分兩大類：一筆過現金賠償，以及實報實銷癌症治療費用。部分計劃只可附加於基本計劃之上。先選賠償方式，再勾選多個計劃並排比較。",
-     needs:[["想確診時有一筆過現金",{ctype:"lump"}],["想保障癌症治療費用（實報實銷）",{ctype:"reimb"}],["擔心癌症復發，想可多次賠償",{multi:true}],["已有基本計劃，想加一份附加保障",{form:"附加"}],["想保障原位癌及早期癌症",{early:true}]]}
+     needs:[["想確診時有一筆過現金",{ctype:"lump"},"確診癌症即賠一筆現金的計劃，用途不限。"],["想保障癌症治療費用（實報實銷）",{ctype:"reimb"},"按實際癌症治療費用賠償的計劃。"],["擔心癌症復發，想可多次賠償",{multi:true},"癌症復發、擴散或新確診仍可再獲賠償的計劃。"],["已有基本計劃，想加一份附加保障",{form:"附加"},"須附加於基本計劃之上的癌症保障。"],["想保障原位癌及早期癌症",{early:true},"原位癌或早期癌症亦可獲賠償的計劃。"]]}
 };
 
 function renderIntro(){
   const c = COPY[state.mode];
   $("#h1").textContent = c.h; { const i=c.p.indexOf("。")+1; $("#lede").innerHTML = i>0&&i<c.p.length ? esc(c.p.slice(0,i))+`<span class="lede2">${esc(c.p.slice(i))}</span>` : esc(c.p); }
+  { const ni=$("#needinfo"), nd=state.need!==null&&c.needs[state.need]; ni.hidden=!nd; ni.textContent = nd&&nd[2] ? "已按「"+nd[0]+"」篩選："+nd[2] : ""; }
   $("#needs").innerHTML = "<span>我的情況是：</span>" + c.needs.map((n,i)=>avail(n[1])?`<button data-n="${i}" aria-pressed="${state.need===i}">${esc(n[0])}</button>`:"").join("");
 }
 $("#needs").addEventListener("click", e=>{
@@ -1013,7 +1037,8 @@ function sorted(list){
 }
 const annualShort = p => p.full!==true ? (p.annual?money(p.annual):"按分項計") : /每傷病|每個傷病/.test(p.annualTxt||"") ? (p.annual?"每項傷病 "+money(p.annual):"按每項傷病計") : p.annual===null ? "待補充" : p.annual===0 ? "不設限額" : money(p.annual);
 const annualTxt = p => p.annualTxt || (p.annual===null ? "待補充" : p.annual===0 ? "不設限額" : money(p.annual));
-const dedTxt = p => (p.ded.length===1 && p.ded[0]===0 && /^(小冊子|保障表)?(未提及|未載|未列|沒有|不設)/.test(p.dedTxt||"")) ? (p.dedTxt||"").replace(/^(小冊子|保障表)?(未提及|未載|未列|沒有|不設)[^；]*/,"沒有自付費選項").replace("；只有","；") : p.dedTxt || (p.ded.length===1 && p.ded[0]===0 ? "沒有自付費" : p.ded.map(d=>d===0?"$0":money(d)).join("／"));
+const dedTxt = p => _dedTxt(p).replace(/^每年自付費[：:]?\s*/,"");
+const _dedTxt = p => (p.ded.length===1 && p.ded[0]===0 && /^(小冊子|保障表)?(未提及|未載|未列|沒有|不設)/.test(p.dedTxt||"")) ? (p.dedTxt||"").replace(/^(小冊子|保障表)?(未提及|未載|未列|沒有|不設)[^；]*/,"沒有自付費選項").replace("；只有","；") : p.dedTxt || (p.ded.length===1 && p.ded[0]===0 ? "沒有自付費" : p.ded.map(d=>d===0?"$0":money(d)).join("／"));
 const okTag = p => p.ok ? `<span class="tag">主要資料齊備</span>` : `<span class="tag w">資料未齊</span>`;
 
 function rowV(p){
@@ -1061,7 +1086,7 @@ function renderList(){
   $("#count").innerHTML = `${list.length} 個計劃 <span>（共 ${data.length} 個）</span>`;
   const head = m==="k" ? ["","計劃","賠償方式","投保方式","主要保障","原位癌／早期癌症","續保及保障期"] : m==="v" ? ["","計劃","類別","病房級別","保障地域","每年保障限額","每年自付費","賠償方式"] : ["","計劃","類型","保障疾病","最高總賠償","癌症賠償","其他保障"];
   const L = $("#ledger"); L.className = "ledger "+(m==="v"?"v":"c");
-  if(!list.length){ L.innerHTML = `<div class="empty">沒有計劃同時符合所有條件。試試放寬其中一項，例如保障地域或每年保障限額。<br><button id="reset2">清除所有條件</button></div>`; return; }
+  if(!list.length){ L.innerHTML = `<div class="empty">${state.f[state.mode].q && !DATA().some(p=>match(p,Object.assign(JSON.parse(JSON.stringify(blank[state.mode])),{q:state.f[state.mode].q}))) ? `找不到名稱包括「${esc(state.f[state.mode].q.trim())}」的計劃，請檢查字眼，或只輸入計劃名稱的一部分（例如「尊耀」）。` : "沒有計劃同時符合所有條件。試試放寬其中一項，例如保障地域或每年保障限額。"}<br><button id="reset2">清除所有條件</button></div>`; return; }
   L.innerHTML = `<div class="lhead">${head.map(h=>`<div>${h}</div>`).join("")}</div>` + list.map(p=>`
     <div class="row ${state.open===p.id?"open":""}" data-id="${p.id}" style="border-left-color:${INS[p.ins].c}">
       <div class="sum" tabindex="0" role="button" aria-expanded="${state.open===p.id}">
@@ -1205,17 +1230,22 @@ function openCompare(ids){
     return `<tr class="${d?"d":""}"><th>${r[0]}</th>${vals.map((v,i)=>`<td>${r[2]?v:esc(v)}${best[i]?'<span class="up">👍 較佳</span>':""}</td>`).join("")}</tr>`;
   }).join("");
   const top = Math.max(...wins);
-  const score = judged ? `<tr class="score"><th>較佳項目數</th>${wins.map(w=>`<td>${w} 項 <span class="stars">${judged>=3&&top?"★".repeat(Math.round(w/top*5))+"☆".repeat(5-Math.round(w/top*5)):""}</span></td>`).join("")}</tr>` : "";
+  const score = judged ? `<tr class="score"><th>較佳項目數</th>${wins.map(w=>`<td>${w} 項 <span class="stars">${judged>=5&&top?"★".repeat(Math.round(w/top*5))+"☆".repeat(5-Math.round(w/top*5)):""}</span></td>`).join("")}</tr>` : "";
   const kindOf = p => m==="v" ? (p.type==="標準"?"標準計劃":"靈活計劃") : m==="c" ? p.kind : m==="k" ? CT[p.ctype] : null;
   const kinds = [...new Set(ps.map(kindOf).filter(Boolean))];
   const warn = kinds.length>1 ? `<b class="cmpwarn">注意：所選計劃屬不同類型（${kinds.map(esc).join("、")}），保障範圍及保費水平差異較大，比較結果只供參考。</b><br>` : "";
   $("#cmp").innerHTML = `<div class="cmpnote">${warn}<details class="why" ${matchMedia("(max-width:700px)").matches?"":"open"}><summary>👍 及星數的計算方法</summary>${judged?`👍 及星數只按下表可以用數字或有／沒有直接比較的 ${judged} 個項目計算（例如限額較高、等候期較短、保障項目較多），未計保費、核保、條款細節及個人需要，並不代表整體較適合。標示「待補充」的項目不會計算。`:"這幾個計劃沒有可以用數字或有／沒有直接比較的項目，所以不顯示 👍 及星數；請按下表內容自行比較。"}</details></div>
   <table class="cmp" id="cmpT" style="min-width:${140+ps.length*230}px"><thead><tr><th></th>${ps.map(p=>`<th style="--bc:${INS[p.ins].c}">${chip(p.ins)}<br>${esc(p.name)}${p.tier?"（"+p.tier+"）":""}</th>`).join("")}</tr></thead><tbody>${score}${body}<tr><th>資料來源</th>${ps.map(p=>`<td><a href="${p.src}" target="_blank" rel="noopener">開啟來源</a></td>`).join("")}</tr></tbody></table>`;
   $("#onlyd").checked = false;
+  requestAnimationFrame(cmpHint);
   if(!$("#dlg").open){ $("#dlg").showModal(); try{ history.pushState({cmp:1},""); }catch(e){} }
   $("#cmp").scrollTop = 0;
 }
 $("#onlyd").addEventListener("change", e=>$("#cmpT").classList.toggle("onlyd", e.target.checked));
+function cmpHint(){ const w=$("#cmp"), t=$("#cmpT"); if(!w||!t) return; let h=$("#cmpHint"); const over=t.scrollWidth>w.clientWidth+4;
+  if(!h){ h=document.createElement("p"); h.id="cmpHint"; h.className="cmphint"; $("#cmp").insertBefore(h,t); }
+  h.hidden=!over; h.textContent = over ? `共 ${t.rows[0].cells.length-1} 個計劃，表格較闊，請向右捲動查看其餘計劃 →` : ""; }
+window.addEventListener("resize", ()=>{ if($("#dlg").open) cmpHint(); });
 $("#cls").addEventListener("click", ()=>$("#dlg").close());
 /* 返回鍵：比較版開咗時撳返回 = 返去列表；用其他方法關都同步返歷史紀錄 */
 window.addEventListener("popstate", ()=>{ if($("#dlg").open) $("#dlg").close(); });
