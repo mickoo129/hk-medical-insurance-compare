@@ -314,7 +314,7 @@ dialog{border-top:5px solid var(--mc)}
 .mk-ecard-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--mk-brand-ink);color:#fff!important;font-weight:700;font-size:16px;text-decoration:none!important;white-space:nowrap}
 .mk-ecard-btn:hover{background:var(--mk-deep)}
 .mk-ecard-qr{display:none}
-.mk-copy{margin:14px 0 0;font-size:13px;color:var(--mk-muted);font-family:var(--mk-sans)}
+.mk-copy{margin:14px 0 0;font-size:13px;color:var(--mk-muted);font-family:var(--mk-sans);text-wrap:balance} /* 手機唔好剩「版權所有。」一行（2026-12 Impeccable 評審）*/
 .mk-print-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--mk-brand);background:var(--mk-surface);color:var(--mk-brand-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .mk-print-btn:hover{background:var(--mk-brand-soft)}
 .mk-print-head{display:none}
@@ -582,7 +582,7 @@ const UPDATED = "自願醫保 2026年10月29日；危疾、附加保障及癌症
 /* c＝公司主色（按品牌色的近似值，可自行調整）；fg＝色塊上的文字顏色 */
 const INS = {
   aia:{n:"友邦 AIA",c:"#D31145",fg:"#fff"}, hsbc:{n:"滙豐人壽 HSBC Life",c:"#DB0011",fg:"#fff"},
-  pru:{n:"保誠 Prudential",c:"#ED1B2E",fg:"#fff"}, manu:{n:"宏利 Manulife",c:"#00A758",fg:"#0B1F17"},
+  pru:{n:"保誠 Prudential",c:"#E31A2C",fg:"#fff"}, manu:{n:"宏利 Manulife",c:"#00A758",fg:"#0B1F17"},
   boc:{n:"中銀人壽 BOC Life",c:"#A71930",fg:"#fff"}, hs:{n:"恒生 Hang Seng",c:"#007D57",fg:"#fff"},
   fwd:{n:"富衛 FWD",c:"#E87722",fg:"#1A1206"}, cl:{n:"中國人壽（海外）",c:"#00693E",fg:"#fff"},
   sun:{n:"永明 Sun Life",c:"#FFC72C",fg:"#16262B"}, axa:{n:"安盛 AXA",c:"#00008F",fg:"#fff"}
