@@ -93,6 +93,8 @@ select,input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--lin
 .why summary{display:none}
 .cmp thead th{border-top:5px solid var(--bc,transparent)}
 .pname .tier{font-weight:500}
+.pbtn{all:unset;cursor:pointer;font:inherit;color:inherit;font-weight:700}
+.pbtn:focus-visible{outline:2px solid var(--mk-brand-ink);outline-offset:2px;border-radius:2px}
 .cell b{font-weight:700}
 .cell small{display:block;color:var(--mute);font-size:.78rem;line-height:1.3}
 .cell::before{display:none;content:attr(data-l);font-size:.75rem;color:var(--mute)}
@@ -348,7 +350,7 @@ dialog{border-top:5px solid var(--mc)}
 .mk-sub{display:block;margin-top:2px;color:inherit;font-size:12px;font-weight:500;letter-spacing:0;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-header .mk-title,.mk-header .mk-name{color:#fff}
 .mk-header .mk-sub{color:#C9DDD8;opacity:1}
-/* 分頁掣／導覽：每粒加 .mk-tab 同 .mk-cat-N（或者自己設 --c、--c-ink）；選中用 .on／.active／aria-selected／aria-pressed／aria-current */
+/* 分頁掣／導覽：每粒加 .mk-tab 同 .mk-cat-N（或者自己設 --c、--c-ink）；選中嗰粒加 aria-current="page"（無障礙標準寫法；舊工具嘅 .on／.active／aria-selected／aria-pressed 樣式照支援） */
 .mk-tabs{--c:var(--mk-brand);--c-ink:var(--mk-brand-ink);display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 .mk-tabs::-webkit-scrollbar{display:none}
 .mk-tab{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 10px;border:0;border-radius:999px;background:none;color:#D7E7E3;font-family:var(--mk-sans);font-size:14px;font-weight:500;line-height:1.4;white-space:nowrap;text-decoration:none;cursor:pointer;box-shadow:none}
@@ -457,6 +459,15 @@ tr.mk-row [class^="mk-ic-"],.mk-kpi-t [class^="mk-ic-"]{color:var(--c-ink,var(--
 .mk-ic-shopping-cart{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3Cpath d='M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3Cpath d='M17 17h-11v-14h-2'/%3E%3Cpath d='M6 5l14 1l-1 7h-13'/%3E%3C/svg%3E")}
 .mk-ic-thumb-up{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3'/%3E%3C/svg%3E")}
 .mk-ic-chart-line{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19l16 0'/%3E%3Cpath d='M4 15l4 -6l4 2l4 -5l4 4'/%3E%3C/svg%3E")}
+/* ---- 無障礙（2026 年 12 月，WCAG 2.1 AA） ---- */
+/* 頁頭工具名可以係 <h1 class="mk-name">（內容冇 <h1> 嘅工具），樣式同 <span> 一樣 */
+:where(h1).mk-name{margin:0;font-size:inherit;font-weight:inherit;line-height:inherit;color:inherit;letter-spacing:inherit}
+/* 鍵盤 focus：掣、連結、可捲動框等用 2px 深綠外框；深色頁頭／頁尾入面用白色 */
+:focus-visible{outline:2px solid var(--mk-brand-ink);outline-offset:2px}
+.mk-header :focus-visible,.mk-footer :focus-visible{outline-color:#fff}
+.mk-tabs :focus-visible{outline-offset:-2px} /* 分頁列會左右捲動（overflow），外框畫入面先唔會被切走 */
+/* 輸入欄、下拉選單：唔用外框，邊轉宏利綠再加一圈內邊（共 2px，喺框入面，唔算陰影） */
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=reset],[type=file]),select,textarea):focus{outline:none;border-color:var(--mk-brand);box-shadow:inset 0 0 0 1px var(--mk-brand)}
 /* ===== MKPA 統一標準 完 ===== */
 /* 呢個工具例外（見 CLAUDE.md）：四個分頁，手機分頁掣縮細 */
 @media (max-width:480px){.mk-tabs{gap:2px}.mk-tab{padding:5px 8px;font-size:13px;gap:5px}}
@@ -470,12 +481,12 @@ tr.mk-row [class^="mk-ic-"],.mk-kpi-t [class^="mk-ic-"]{color:var(--c-ink,var(--
 <header class="top mk-header">
   <div class="wrap mk-bar">
     <div class="brand"><img class="mk-logo" src="favicon.svg" alt="" width="32" height="32"><span class="mk-name">醫保對照<small class="mk-sub">自願醫保、危疾及癌症保障比較</small></span></div>
-    <div class="mode mk-tabs" role="group" aria-label="選擇比較類別">
-      <button id="mV" class="mk-tab mk-cat-1" aria-pressed="true">自願醫保</button>
-      <button id="mC" class="mk-tab mk-cat-3" aria-pressed="false">危疾保險</button>
-      <button id="mK" class="mk-tab mk-cat-6" aria-pressed="false">癌症保障</button>
-      <button id="mR" class="mk-tab mk-cat-7" aria-pressed="false">附加保障</button>
-    </div>
+    <nav class="mode mk-tabs" aria-label="選擇比較類別">
+      <button type="button" id="mV" class="mk-tab mk-cat-1" aria-current="page">自願醫保</button>
+      <button type="button" id="mC" class="mk-tab mk-cat-3">危疾保險</button>
+      <button type="button" id="mK" class="mk-tab mk-cat-6">癌症保障</button>
+      <button type="button" id="mR" class="mk-tab mk-cat-7">附加保障</button>
+    </nav>
     <div class="top-act">
       <button type="button" class="mk-share-btn" id="shareTop">分享<span class="mk-long">呢個方案</span></button>
       <button type="button" class="mk-print-btn mk-top-print" onclick="window.print()">列印<span class="mk-long"> / 存 PDF</span></button>
@@ -483,7 +494,7 @@ tr.mk-row [class^="mk-ic-"],.mk-kpi-t [class^="mk-ic-"]{color:var(--c-ink,var(--
   </div>
 </header>
 
-<section class="intro">
+<section class="intro" aria-labelledby="h1">
   <div class="wrap">
     <h1 id="h1"></h1>
     <p id="lede"></p>
@@ -514,7 +525,7 @@ tr.mk-row [class^="mk-ic-"],.mk-kpi-t [class^="mk-ic-"]{color:var(--c-ink,var(--
   </main>
 </div>
 
-<section class="notes">
+<section class="notes" aria-label="資料說明及注意事項">
   <div class="wrap">
     <div class="cols">
       <div>
@@ -1100,7 +1111,7 @@ const _dedTxt = p => (p.ded.length===1 && p.ded[0]===0 && /^(小冊子|保障表
 const okTag = p => p.ok ? `<span class="tag">主要資料齊備</span>` : `<span class="tag w">資料未齊</span>`;
 
 function rowV(p){
-  return `<div class="pname c1">${chip(p.ins)}${esc(p.name)}${p.tier?` <span class="tier">（${p.tier}）</span>`:""}</div>
+  return `<div class="pname c1">${chip(p.ins)}<button type="button" class="pbtn" aria-expanded="${state.open===p.id}">${esc(p.name)}${p.tier?` <span class="tier">（${p.tier}）</span>`:""}</button></div>
   <div class="cell" data-l="類別">${p.type}計劃</div>
   <div class="cell" data-l="病房級別">${p.ward.length?p.ward.join("／"):p.wardNA?"小冊子未列明<small>按每日病房賠償額分級</small>":"待補充"}</div>
   <div class="cell" data-l="保障地域">${p.reg.length?p.reg.map(r=>REG[r]).join(" 或 "):p.regNA?"小冊子未列明":"待補充"}</div>
@@ -1110,7 +1121,7 @@ function rowV(p){
 }
 function rowC(p){
   const tags = [[p.early,"早期危疾"],[p.child,"兒童疾病"],[p.prenatal,"孕期版本"],[p.cash,"持續現金"],[p.icu,"深切治療"],[p.dem,"認知障礙"]].filter(t=>t[0]).map(t=>`<span class="tag n">${t[1]}</span>`).join("");
-  return `<div class="pname c1">${chip(p.ins)}${esc(p.name)}</div>
+  return `<div class="pname c1">${chip(p.ins)}<button type="button" class="pbtn" aria-expanded="${state.open===p.id}">${esc(p.name)}</button></div>
   <div class="cell" data-l="類型">${p.kind}</div>
   <div class="cell" data-l="保障疾病"><b>${p.ill?p.ill+" 種":"待補充"}</b></div>
   <div class="cell" data-l="最高總賠償"><b>${p.max?(p.maxVar?"最高 ":"")+p.max.toLocaleString()+"%":"待補充"}</b><small>${p.multi?"多重賠償":"單次賠償"}${p.maxVar?"（視乎所選保障類別）":""}</small></div>
@@ -1121,7 +1132,7 @@ const CT = {lump:"一筆過現金",reimb:"實報實銷治療費",severity:"按�
 const lifeTxt = p => p.lifeMax ? "終身限額最高 "+money(p.lifeMax)+"港元" : "";
 function rowK(p){
   const main = p.ctype==="reimb" ? `<b>${lifeTxt(p)||"待補充"}</b>` : `<b>${p.max?p.max+"%":"—"}</b><small>${p.multi?"可多次賠償":"單次賠償"}</small>`;
-  return `<div class="pname c1">${chip(p.ins)}${esc(p.name)}</div>
+  return `<div class="pname c1">${chip(p.ins)}<button type="button" class="pbtn" aria-expanded="${state.open===p.id}">${esc(p.name)}</button></div>
   <div class="cell" data-l="賠償方式">${CT[p.ctype]}</div>
   <div class="cell" data-l="投保方式">${esc(p.form)}</div>
   <div class="cell" data-l="主要保障">${main}</div>
@@ -1149,7 +1160,7 @@ function renderList(){
   if(!list.length){ L.innerHTML = `<div class="empty">${state.f[state.mode].q && !DATA().some(p=>match(p,Object.assign(JSON.parse(JSON.stringify(blank[state.mode])),{q:state.f[state.mode].q}))) ? `找不到名稱包括「${esc(state.f[state.mode].q.trim())}」的計劃，請檢查字眼，或只輸入計劃名稱的一部分（例如「尊耀」）。` : "沒有計劃同時符合所有條件。試試放寬其中一項，例如保障地域或每年保障限額。"}<br><button id="reset2">清除所有條件</button></div>`; return; }
   L.innerHTML = `<div class="lhead">${head.map(h=>`<div>${h}</div>`).join("")}</div>` + list.map(p=>`
     <div class="row ${state.open===p.id?"open":""}" data-id="${p.id}" style="border-left-color:${INS[p.ins].c}">
-      <div class="sum" tabindex="0" role="button" aria-expanded="${state.open===p.id}">
+      <div class="sum">
         <input type="checkbox" class="pick" aria-label="加入比較：${esc(p.name)}" ${picks.includes(p.id)?"checked":""}>
         ${m==="v"?rowV(p):m==="k"?rowK(p):rowC(p)}
       </div>${state.open===p.id?moreHtml(p):""}
@@ -1160,10 +1171,9 @@ $("#ledger").addEventListener("click", e=>{
   const row = e.target.closest(".row"); if(!row) return; const id = row.dataset.id;
   if(e.target.classList.contains("pick")){ togglePick(id, e.target); return; }
   if(e.target.closest(".more")) return;
+  const kb = !!e.target.closest(".pbtn");
   state.open = state.open===id ? null : id; renderList();
-});
-$("#ledger").addEventListener("keydown", e=>{
-  if((e.key==="Enter"||e.key===" ") && e.target.classList.contains("sum")){ e.preventDefault(); const id=e.target.parentNode.dataset.id; state.open = state.open===id?null:id; renderList(); document.querySelector(`.row[data-id="${id}"] .sum`).focus(); }
+  if(kb) document.querySelector(`.row[data-id="${id}"] .pbtn`).focus();
 });
 function togglePick(id, box){
   const p = state.picks[state.mode], i = p.indexOf(id);
@@ -1343,7 +1353,8 @@ $("#whole").addEventListener("click", e=>{ const b=e.target.closest("button"); i
 function renderSort(){ $("#sort").innerHTML = SORTS[state.mode].map(s=>`<option value="${s[0]}" ${state.sort[state.mode]===s[0]?"selected":""}>${s[1]}</option>`).join(""); }
 $("#sort").addEventListener("change", e=>{ state.sort[state.mode]=e.target.value; renderList(); });
 $("#ft").addEventListener("click", ()=>$("#filters").classList.toggle("show"));
-function setMode(m){ document.body.dataset.m=m; state.mode=m; state.need=null; state.open=null; $("#mV").setAttribute("aria-pressed",m==="v"); $("#mC").setAttribute("aria-pressed",m==="c"); $("#mR").setAttribute("aria-pressed",m==="r"); $("#mK").setAttribute("aria-pressed",m==="k"); renderAll(); }
+function setCur(m){ ["V","C","R","K"].forEach(k=>{ const b=$("#m"+k); if(m===k.toLowerCase()) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); }
+function setMode(m){ document.body.dataset.m=m; state.mode=m; state.need=null; state.open=null; setCur(m); renderAll(); }
 $("#mR").addEventListener("click", ()=>setMode("r")); $("#mK").addEventListener("click", ()=>setMode("k"));
 $("#mV").addEventListener("click", ()=>setMode("v")); $("#mC").addEventListener("click", ()=>setMode("c"));
 function renderAll(){ renderIntro(); renderFilters(); renderSort(); renderWhole(); renderList(); renderTray(); }
@@ -1363,7 +1374,7 @@ function readShare(){ const s=location.hash.slice(1); if(s.indexOf("=")<0) retur
   const all=({v:VHIS,c:CI,r:RIDER,k:CANCER})[m];
   const ids=(q.get("p")||"").split(".").map(k=>{const p=all.find(x=>planKey(x)===k);return p&&p.id;}).filter(Boolean);
   state.mode=m; state.picks[m]=ids; document.body.dataset.m=m;
-  ["V","C","R","K"].forEach(k=>$("#m"+k).setAttribute("aria-pressed", m===k.toLowerCase()));
+  setCur(m);
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   return {compare: q.get("c")==="1" && ids.length>0, ids}; }
 const shared = readShare();
@@ -1416,5 +1427,11 @@ document.querySelectorAll('.mk-print-date').forEach(function(e){e.textContent=d.
 })();
 </script>
 <!-- /MKPA 列印保護 -->
+<script>/* MKPA 標準：可捲動框（闊表格等）加 tabindex／role／aria-label，等鍵盤都捲到；新加入嘅表格自動處理 */
+(function(){var SEL='.table-wrap,.table-scroll,.tbl-wrap,.cmpwrap,.mk-scroll',t=0;
+function lab(w){var e=w,h=null;while(e&&e!==document.body&&!h){var p=e.previousElementSibling;while(p&&!h){if(/^H[1-4]$/.test(p.tagName))h=p;else if(p.querySelectorAll){var q=p.querySelectorAll('h1,h2,h3,h4');if(q.length)h=q[q.length-1];}p=p.previousElementSibling;}e=e.parentElement;}
+return (h?h.textContent.replace(/\s+/g,' ').trim().slice(0,40)+'：':'')+'表格，可左右捲動';}
+function fix(){t=0;document.querySelectorAll(SEL).forEach(function(w){if(w.hasAttribute('tabindex'))return;w.tabIndex=0;w.setAttribute('role','region');if(!w.hasAttribute('aria-label'))w.setAttribute('aria-label',lab(w));});}
+fix();new MutationObserver(function(){if(!t)t=requestAnimationFrame(fix);}).observe(document.body,{childList:true,subtree:true});})();</script>
 </body>
 </html>
