@@ -523,6 +523,8 @@ p,blockquote{text-wrap:pretty}
 @media (max-width:480px){.mk-tabs{gap:2px}.mk-tab{padding:5px 8px;font-size:13px;gap:5px}}
 @media (max-width:360px){.mk-tab{padding:5px 6px;font-size:12px;gap:4px}}
 
+.more b.dedopts{color:var(--mk-brand-ink)}
+.more .dednote{display:block;margin-top:2px;color:var(--mute);font-size:.88rem}
 .cmp b.km{color:var(--mk-brand-ink);font-weight:700}
 .cmp tr:not(.d) b.km{color:var(--ink);font-weight:500}
 </style>
@@ -1157,7 +1159,9 @@ function sorted(list){
 }
 const annualShort = p => p.full!==true ? (p.annual?money(p.annual):"按分項計") : /每傷病|每個傷病/.test(p.annualTxt||"") ? (p.annual?"每項傷病 "+money(p.annual):"按每項傷病計") : p.annual===null ? "待補充" : p.annual===0 ? "不設限額" : money(p.annual);
 const annualTxt = p => p.annualTxt || (p.annual===null ? "待補充" : p.annual===0 ? "不設限額" : money(p.annual));
-const dedTxt = p => _dedTxt(p).replace(/^每年自付費[：:]?\s*/,"");
+const rawDed = p => _dedTxt(p).replace(/^每年自付費[：:]?\s*/,"");
+/* 小冊子只寫「N 個自付費選項」時，用 p.ded 列出每個金額（2026-12-25，用家：FWD 寫 6 個但睇唔到係邊 6 個） */
+const dedTxt = p => _dedTxt(p).replace(/^每年自付費[：:]?\s*/,"").replace(/^(\d+) ?個自付費選項/, (m,n) => p.ded && p.ded.length===+n ? p.ded.map(d=>d.toLocaleString()).join("／")+"港元" : m);
 const _dedTxt = p => (p.ded.length===1 && p.ded[0]===0 && /^(小冊子|保障表)?(未提及|未載|未列|沒有|不設)/.test(p.dedTxt||"")) ? (p.dedTxt||"").replace(/^(小冊子|保障表)?(未提及|未載|未列|沒有|不設)[^；]*/,"沒有自付費選項").replace("；只有","；") : p.dedTxt || (p.ded.length===1 && p.ded[0]===0 ? "沒有自付費" : p.ded.map(d=>d===0?"$0":money(d)).join("／"));
 const okTag = p => p.ok ? `<span class="tag">主要資料齊備</span>` : `<span class="tag w">資料未齊</span>`;
 
@@ -1167,7 +1171,7 @@ function rowV(p){
   <div class="cell" data-l="病房級別">${p.ward.length?p.ward.join("／"):p.wardNA?"小冊子未列明<small>按每日病房賠償額分級</small>":"待補充"}</div>
   <div class="cell" data-l="保障地域">${p.reg.length?p.reg.map(r=>REG[r]).join(" 或 "):p.regNA?"小冊子未列明":"待補充"}</div>
   <div class="cell" data-l="每年保障限額"><b>${annualShort(p)}</b><small>終身：${p.life}</small></div>
-  <div class="cell" data-l="每年自付費"><span class="clamp">${dedTxt(p)}</span></div>
+  <div class="cell" data-l="每年自付費"><span class="clamp">${rawDed(p)}</span></div>
   <div class="cell" data-l="賠償方式">${p.full===null?"待補充":p.full?"全數賠償":"分項限額"}</div>`;
 }
 function rowC(p){
@@ -1194,7 +1198,7 @@ function moreHtml(p){
   const extra = state.mode==="k"
     ? [["賠償方式",CT[p.ctype]],["投保方式",p.form+(p.base?"（"+p.base+"）":"")],["主要賠償",p.lumpTxt],["最高賠償",p.maxTxt],["原位癌／早期癌症",p.earlyCa],["多次賠償",p.multiTxt],["每月現金或津貼",p.cashTxt],["終身限額",p.lifeLimit],["每次癌症限額",p.yearLimit],["分項限額",p.subLimit],["受保治療",p.treatTxt],["診斷及跟進",p.outTxt],["保障地域及病房",p.region],["核保",p.uw],["等候期",p.wait?p.wait+" 日":""],["保費豁免",p.waiver],["身故賠償",p.death],["投保年齡",p.age],["供款／續保",p.pay],["保單貨幣",p.cur],["保障期",p.term]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><div>${esc(x[1])}</div>`).join("")
     : state.mode==="v"
-    ? `<h4>病房及地域</h4><div>${esc(p.wardTxt)}；${esc(p.regTxt)}</div><h4>額外醫療保障</h4><div>${esc(p.smm)}</div>`+[["非手術癌症治療",p.cancerTxt],["入院前／出院後門診",p.opTxt],["精神科治療",p.psyTxt],["未知已有病症及等候期",p.waitTxt],["續保",p.renew]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><div>${esc(x[1])}</div>`).join("")
+    ? `<h4>病房及地域</h4><div>${esc(p.wardTxt)}；${esc(p.regTxt)}</div>${p.ded&&p.ded.length>1?`<h4>每年自付費（${p.ded.length} 個選擇）</h4><div><b class="dedopts">${p.ded.map(d=>`<span class="mk-nb">$${d.toLocaleString()}</span>`).join("、")}</b>${p.dedTxt&&rawDed(p).replace(/^\d+ ?個自付費選項|^[0-9,／]+港元/,"").replace(/^[（(]每保單年度[）)]；?/,"").replace(/^；/,"")?`<span class="dednote">${esc(rawDed(p).replace(/^\d+ ?個自付費選項|^[0-9,／]+港元/,"").replace(/^[（(]每保單年度[）)]；?/,"").replace(/^；/,""))}</span>`:""}</div>`:""}<h4>額外醫療保障</h4><div>${esc(p.smm)}</div>`+[["非手術癌症治療",p.cancerTxt],["入院前／出院後門診",p.opTxt],["精神科治療",p.psyTxt],["未知已有病症及等候期",p.waitTxt],["續保",p.renew]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><div>${esc(x[1])}</div>`).join("")
     : `<h4>保障疾病</h4><div>${esc(p.illTxt)}</div><h4>心臟病及中風</h4><div>${esc(p.heart)}</div>${p.maxTxt?`<h4>最高總賠償</h4><div>${esc(p.maxTxt)}</div>`:""}`
       + [["早期危疾賠償",p.earlyTxt],["多重賠償等候期",p.waitTxt],["升級保障",p.boostTxt],["深切治療保障",p.icuTxt],["保費豁免",p.waiver],["身故賠償",p.death],["投保年齡",p.age],["供款年期",p.pay],["保單貨幣",p.cur],["保障期",p.term]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><div>${esc(x[1])}</div>`).join("");
   return `<div class="more">${extra}<h4>計劃特點</h4><ul>${p.feats.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
