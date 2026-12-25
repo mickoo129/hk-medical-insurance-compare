@@ -95,7 +95,7 @@ select,input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--lin
 .pname .tier{font-weight:500}
 .pbtn{all:unset;cursor:pointer;font:inherit;color:inherit;font-weight:700}
 .pbtn:focus-visible{outline:2px solid var(--mk-brand-ink);outline-offset:2px;border-radius:2px}
-.cell b{font-weight:700}
+.cell b{font-weight:700;color:var(--mk-brand-ink)}
 .cell small{display:block;color:var(--mute);font-size:.78rem;line-height:1.3}
 .cell::before{display:none;content:attr(data-l);font-size:.75rem;color:var(--mute)}
 .pick{width:20px;height:20px;accent-color:var(--deep)}
@@ -213,7 +213,7 @@ table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;min-width:640px}
   .row .sum .pname{grid-column:1 / -1!important;padding-left:32px}
   .row .sum .cell{grid-column:auto!important}
   .c .row .sum .cell:nth-child(n+6){grid-column:1 / -1!important}
-  .cell::before{font-size:.7rem}
+  .cell::before{font-size:.75rem}
   table.cmp{font-size:.84rem;min-width:0!important;width:max-content}
   .cmp th,.cmp td{min-width:0;width:44vw;max-width:44vw;padding:8px 9px;overflow-wrap:anywhere}
   .cmp tbody th,.cmp thead th:first-child{width:22vw;max-width:22vw;min-width:0;font-size:.76rem;padding:8px 6px}
@@ -523,6 +523,8 @@ p,blockquote{text-wrap:pretty}
 @media (max-width:480px){.mk-tabs{gap:2px}.mk-tab{padding:5px 8px;font-size:13px;gap:5px}}
 @media (max-width:360px){.mk-tab{padding:5px 6px;font-size:12px;gap:4px}}
 
+.cmp b.km{color:var(--mk-brand-ink);font-weight:700}
+.cmp tr:not(.d) b.km{color:var(--ink);font-weight:500}
 </style>
 </head>
 <body>
@@ -1274,6 +1276,8 @@ const ILL = {
 const IL = (p,i) => { const a = ILL[p.name]; if(!a) return "保險公司未有分項"; const v = a[i]; return v===null ? "保險公司未有分項" : v==="" ? "—" : typeof v==="number" ? (v ? v+" 種" : "沒有") : v; };
 const WARD = {"普通房":1,"半私家房":2,"私家房":3};
 const TBC = "待補充";
+/* 並排比較：每格重點（第一句）用粗體綠色，字大小不變（2026-12-25） */
+const keyTxt = v => { const t = String(v==null?"":v); const m = t.match(/^([^（；，]{1,24}?)([（；，].+)$/s); return m ? `<b class="km">${esc(m[1])}</b>${esc(m[2])}` : t.length<=24 ? `<b class="km">${esc(t)}</b>` : esc(t); };
 function openCompare(ids){
   state.cmpIds = (Array.isArray(ids)?ids:state.picks[state.mode]).slice();
   const m = state.mode, ps = (Array.isArray(ids)?ids:state.picks[m]).map(find), yn = b => b?"有":"沒有", B = k => ({v:p=>p[k]?1:0,dir:"hi"}), N = (k,dir="hi") => ({v:p=>p[k]==null?null:p[k],dir});
@@ -1346,7 +1350,7 @@ function openCompare(ids){
         best = nums.map(x=>x===top); best.forEach((b,i)=>{ if(b) wins[i]++; }); judged++;
       }
     }
-    return `<tr class="${d?"d":""}"><th>${r[0]}</th>${vals.map((v,i)=>`<td>${r[2]?v:esc(v)}${best[i]?'<span class="up"><i class=mk-ic-thumb-up aria-hidden=true></i>較佳</span>':""}</td>`).join("")}</tr>`;
+    return `<tr class="${d?"d":""}"><th>${r[0]}</th>${vals.map((v,i)=>`<td>${r[2]?v:keyTxt(v)}${best[i]?'<span class="up"><i class=mk-ic-thumb-up aria-hidden=true></i>較佳</span>':""}</td>`).join("")}</tr>`;
   }).join("");
   const top = Math.max(...wins);
   const score = judged ? `<tr class="score"><th>較佳項目數</th>${wins.map(w=>`<td>${w} 項 <span class="stars">${judged>=5&&top?"★".repeat(Math.round(w/top*5))+"☆".repeat(5-Math.round(w/top*5)):""}</span></td>`).join("")}</tr>` : "";
