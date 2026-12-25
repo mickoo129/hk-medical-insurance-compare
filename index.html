@@ -95,7 +95,7 @@ select,input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--lin
 .pname .tier{font-weight:500}
 .pbtn{all:unset;cursor:pointer;font:inherit;color:inherit;font-weight:700}
 .pbtn:focus-visible{outline:2px solid var(--mk-brand-ink);outline-offset:2px;border-radius:2px}
-.cell b{font-weight:700}
+.cell b{font-weight:700;color:var(--mk-brand-ink)}
 .cell small{display:block;color:var(--mute);font-size:.78rem;line-height:1.3}
 .cell::before{display:none;content:attr(data-l);font-size:.75rem;color:var(--mute)}
 .pick{width:20px;height:20px;accent-color:var(--deep)}
@@ -213,7 +213,7 @@ table.cmp{border-collapse:collapse;width:100%;font-size:.9rem;min-width:640px}
   .row .sum .pname{grid-column:1 / -1!important;padding-left:32px}
   .row .sum .cell{grid-column:auto!important}
   .c .row .sum .cell:nth-child(n+6){grid-column:1 / -1!important}
-  .cell::before{font-size:.7rem}
+  .cell::before{font-size:.75rem}
   table.cmp{font-size:.84rem;min-width:0!important;width:max-content}
   .cmp th,.cmp td{min-width:0;width:44vw;max-width:44vw;padding:8px 9px;overflow-wrap:anywhere}
   .cmp tbody th,.cmp thead th:first-child{width:22vw;max-width:22vw;min-width:0;font-size:.76rem;padding:8px 6px}
@@ -523,6 +523,10 @@ p,blockquote{text-wrap:pretty}
 @media (max-width:480px){.mk-tabs{gap:2px}.mk-tab{padding:5px 8px;font-size:13px;gap:5px}}
 @media (max-width:360px){.mk-tab{padding:5px 6px;font-size:12px;gap:4px}}
 
+.more b.dedopts{color:var(--mk-brand-ink)}
+.more .dednote{display:block;margin-top:2px;color:var(--mute);font-size:.88rem}
+.cmp b.km{color:var(--mk-brand-ink);font-weight:700}
+.cmp tr:not(.d) b.km{color:var(--ink);font-weight:500}
 </style>
 </head>
 <body>
@@ -1155,7 +1159,9 @@ function sorted(list){
 }
 const annualShort = p => p.full!==true ? (p.annual?money(p.annual):"按分項計") : /每傷病|每個傷病/.test(p.annualTxt||"") ? (p.annual?"每項傷病 "+money(p.annual):"按每項傷病計") : p.annual===null ? "待補充" : p.annual===0 ? "不設限額" : money(p.annual);
 const annualTxt = p => p.annualTxt || (p.annual===null ? "待補充" : p.annual===0 ? "不設限額" : money(p.annual));
-const dedTxt = p => _dedTxt(p).replace(/^每年自付費[：:]?\s*/,"");
+const rawDed = p => _dedTxt(p).replace(/^每年自付費[：:]?\s*/,"");
+/* 小冊子只寫「N 個自付費選項」時，用 p.ded 列出每個金額（2026-12-25，用家：FWD 寫 6 個但睇唔到係邊 6 個） */
+const dedTxt = p => _dedTxt(p).replace(/^每年自付費[：:]?\s*/,"").replace(/^(\d+) ?個自付費選項/, (m,n) => p.ded && p.ded.length===+n ? p.ded.map(d=>d.toLocaleString()).join("／")+"港元" : m);
 const _dedTxt = p => (p.ded.length===1 && p.ded[0]===0 && /^(小冊子|保障表)?(未提及|未載|未列|沒有|不設)/.test(p.dedTxt||"")) ? (p.dedTxt||"").replace(/^(小冊子|保障表)?(未提及|未載|未列|沒有|不設)[^；]*/,"沒有自付費選項").replace("；只有","；") : p.dedTxt || (p.ded.length===1 && p.ded[0]===0 ? "沒有自付費" : p.ded.map(d=>d===0?"$0":money(d)).join("／"));
 const okTag = p => p.ok ? `<span class="tag">主要資料齊備</span>` : `<span class="tag w">資料未齊</span>`;
 
@@ -1165,7 +1171,7 @@ function rowV(p){
   <div class="cell" data-l="病房級別">${p.ward.length?p.ward.join("／"):p.wardNA?"小冊子未列明<small>按每日病房賠償額分級</small>":"待補充"}</div>
   <div class="cell" data-l="保障地域">${p.reg.length?p.reg.map(r=>REG[r]).join(" 或 "):p.regNA?"小冊子未列明":"待補充"}</div>
   <div class="cell" data-l="每年保障限額"><b>${annualShort(p)}</b><small>終身：${p.life}</small></div>
-  <div class="cell" data-l="每年自付費"><span class="clamp">${dedTxt(p)}</span></div>
+  <div class="cell" data-l="每年自付費"><span class="clamp">${rawDed(p)}</span></div>
   <div class="cell" data-l="賠償方式">${p.full===null?"待補充":p.full?"全數賠償":"分項限額"}</div>`;
 }
 function rowC(p){
@@ -1192,7 +1198,7 @@ function moreHtml(p){
   const extra = state.mode==="k"
     ? [["賠償方式",CT[p.ctype]],["投保方式",p.form+(p.base?"（"+p.base+"）":"")],["主要賠償",p.lumpTxt],["最高賠償",p.maxTxt],["原位癌／早期癌症",p.earlyCa],["多次賠償",p.multiTxt],["每月現金或津貼",p.cashTxt],["終身限額",p.lifeLimit],["每次癌症限額",p.yearLimit],["分項限額",p.subLimit],["受保治療",p.treatTxt],["診斷及跟進",p.outTxt],["保障地域及病房",p.region],["核保",p.uw],["等候期",p.wait?p.wait+" 日":""],["保費豁免",p.waiver],["身故賠償",p.death],["投保年齡",p.age],["供款／續保",p.pay],["保單貨幣",p.cur],["保障期",p.term]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><div>${esc(x[1])}</div>`).join("")
     : state.mode==="v"
-    ? `<h4>病房及地域</h4><div>${esc(p.wardTxt)}；${esc(p.regTxt)}</div><h4>額外醫療保障</h4><div>${esc(p.smm)}</div>`+[["非手術癌症治療",p.cancerTxt],["入院前／出院後門診",p.opTxt],["精神科治療",p.psyTxt],["未知已有病症及等候期",p.waitTxt],["續保",p.renew]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><div>${esc(x[1])}</div>`).join("")
+    ? `<h4>病房及地域</h4><div>${esc(p.wardTxt)}；${esc(p.regTxt)}</div>${p.ded&&p.ded.length>1?`<h4>每年自付費（${p.ded.length} 個選擇）</h4><div><b class="dedopts">${p.ded.map(d=>`<span class="mk-nb">$${d.toLocaleString()}</span>`).join("、")}</b>${p.dedTxt&&rawDed(p).replace(/^\d+ ?個自付費選項|^[0-9,／]+港元/,"").replace(/^[（(]每保單年度[）)]；?/,"").replace(/^；/,"")?`<span class="dednote">${esc(rawDed(p).replace(/^\d+ ?個自付費選項|^[0-9,／]+港元/,"").replace(/^[（(]每保單年度[）)]；?/,"").replace(/^；/,""))}</span>`:""}</div>`:""}<h4>額外醫療保障</h4><div>${esc(p.smm)}</div>`+[["非手術癌症治療",p.cancerTxt],["入院前／出院後門診",p.opTxt],["精神科治療",p.psyTxt],["未知已有病症及等候期",p.waitTxt],["續保",p.renew]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><div>${esc(x[1])}</div>`).join("")
     : `<h4>保障疾病</h4><div>${esc(p.illTxt)}</div><h4>心臟病及中風</h4><div>${esc(p.heart)}</div>${p.maxTxt?`<h4>最高總賠償</h4><div>${esc(p.maxTxt)}</div>`:""}`
       + [["早期危疾賠償",p.earlyTxt],["多重賠償等候期",p.waitTxt],["升級保障",p.boostTxt],["深切治療保障",p.icuTxt],["保費豁免",p.waiver],["身故賠償",p.death],["投保年齡",p.age],["供款年期",p.pay],["保單貨幣",p.cur],["保障期",p.term]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><div>${esc(x[1])}</div>`).join("");
   return `<div class="more">${extra}<h4>計劃特點</h4><ul>${p.feats.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
@@ -1274,6 +1280,8 @@ const ILL = {
 const IL = (p,i) => { const a = ILL[p.name]; if(!a) return "保險公司未有分項"; const v = a[i]; return v===null ? "保險公司未有分項" : v==="" ? "—" : typeof v==="number" ? (v ? v+" 種" : "沒有") : v; };
 const WARD = {"普通房":1,"半私家房":2,"私家房":3};
 const TBC = "待補充";
+/* 並排比較：每格重點（第一句）用粗體綠色，字大小不變（2026-12-25） */
+const keyTxt = v => { const t = String(v==null?"":v); const m = t.match(/^([^（；，]{1,24}?)([（；，].+)$/s); return m ? `<b class="km">${esc(m[1])}</b>${esc(m[2])}` : t.length<=24 ? `<b class="km">${esc(t)}</b>` : esc(t); };
 function openCompare(ids){
   state.cmpIds = (Array.isArray(ids)?ids:state.picks[state.mode]).slice();
   const m = state.mode, ps = (Array.isArray(ids)?ids:state.picks[m]).map(find), yn = b => b?"有":"沒有", B = k => ({v:p=>p[k]?1:0,dir:"hi"}), N = (k,dir="hi") => ({v:p=>p[k]==null?null:p[k],dir});
@@ -1346,7 +1354,7 @@ function openCompare(ids){
         best = nums.map(x=>x===top); best.forEach((b,i)=>{ if(b) wins[i]++; }); judged++;
       }
     }
-    return `<tr class="${d?"d":""}"><th>${r[0]}</th>${vals.map((v,i)=>`<td>${r[2]?v:esc(v)}${best[i]?'<span class="up"><i class=mk-ic-thumb-up aria-hidden=true></i>較佳</span>':""}</td>`).join("")}</tr>`;
+    return `<tr class="${d?"d":""}"><th>${r[0]}</th>${vals.map((v,i)=>`<td>${r[2]?v:keyTxt(v)}${best[i]?'<span class="up"><i class=mk-ic-thumb-up aria-hidden=true></i>較佳</span>':""}</td>`).join("")}</tr>`;
   }).join("");
   const top = Math.max(...wins);
   const score = judged ? `<tr class="score"><th>較佳項目數</th>${wins.map(w=>`<td>${w} 項 <span class="stars">${judged>=5&&top?"★".repeat(Math.round(w/top*5))+"☆".repeat(5-Math.round(w/top*5)):""}</span></td>`).join("")}</tr>` : "";
